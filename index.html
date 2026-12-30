@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="孟嘉鹏的数据分析作品集：电商订单经营分析、电商客户复购与留存分析。含 Python/Notebook 源码、Plotly 离线交互看板与项目说明。">
+  <meta name="theme-color" content="#0b1220">
+  <title>孟嘉鹏 · 数据分析作品集</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M17 44V20h6l9 13 9-13h6v24h-6V30l-9 12-9-12v14z' fill='white'/%3E%3C/svg%3E">
+  <style>
+    /* ===== Design tokens ===== */
+    :root {
+      --ink: #0b1220;
+      --ink-2: #1e293b;
+      --muted: #5b6b82;
+      --muted-2: #8492a6;
+      --line: #e3e9f2;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --teal: #0d9488;
+      --amber: #d97706;
+      --violet: #7c3aed;
+      --radius: 22px;
+      --shadow: 0 18px 50px -20px rgba(15, 23, 42, .18);
+      --shadow-sm: 0 8px 24px -12px rgba(15, 23, 42, .14);
+      --wrap: 1120px;
+      --font: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --serif: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: inherit; }
+    img { max-width: 100%; display: block; }
+    .wrap { width: min(var(--wrap), calc(100% - 48px)); margin: 0 auto; }
+
+    /* ===== Nav ===== */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, .86);
+      border-bottom: 1px solid transparent;
+      backdrop-filter: saturate(180%) blur(16px);
+      transition: border-color .25s ease, box-shadow .25s ease;
+    }
+    .nav.scrolled { border-color: var(--line); box-shadow: 0 6px 24px -18px rgba(15, 23, 42, .35); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 18px; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 800; letter-spacing: -.01em; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--blue), #1e40af); color: #fff; font-weight: 900; font-size: 17px;
+      box-shadow: 0 8px 18px -8px rgba(37, 99, 235, .7);
+    }
+    .brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; line-height: 1.2; }
+    .nav-links { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+    .nav-links a { text-decoration: none; padding: 8px 12px; border-radius: 9px; transition: color .2s, background .2s; }
+    .nav-links a:hover { color: var(--ink); background: #eef3fb; }
+    .nav-links .nav-cta { color: #fff; background: var(--ink); margin-left: 6px; font-weight: 600; padding: 8px 14px; }
+    .nav-links .nav-cta:hover { background: var(--blue); color: #fff; }
+
+    /* ===== Hero ===== */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 72px 0 0;
+      background:
+        radial-gradient(900px 420px at 86% -8%, rgba(37, 99, 235, .14), transparent 62%),
+        radial-gradient(700px 380px at -8% 42%, rgba(13, 148, 136, .10), transparent 62%),
+        linear-gradient(180deg, #f5f7fb 0%, #edf3ff 100%);
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+      background-image: radial-gradient(rgba(15, 23, 42, .07) .7px, transparent .7px);
+      background-size: 22px 22px;
+      mask-image: linear-gradient(to bottom, black, transparent 78%);
+    }
+    .hero-grid {
+      position: relative; z-index: 1;
+      display: grid; grid-template-columns: 1.13fr .87fr; gap: 54px; align-items: center;
+      padding-bottom: 54px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-size: 12px; font-weight: 700; letter-spacing: .14em; color: var(--blue-dark);
+      background: rgba(37, 99, 235, .09); border: 1px solid rgba(37, 99, 235, .18);
+      padding: 7px 12px; border-radius: 999px;
+    }
+    .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px rgba(13, 148, 136, .16); }
+    h1 {
+      margin: 22px 0 18px;
+      font-size: clamp(38px, 5.4vw, 62px);
+      line-height: 1.13; letter-spacing: -.035em; font-weight: 900;
+    }
+    h1 em { font-style: normal; color: var(--blue); position: relative; white-space: nowrap; isolation: isolate; }
+    h1 em::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 10px;
+      background: linear-gradient(90deg, rgba(37, 99, 235, .18), rgba(13, 148, 136, .10));
+      border-radius: 6px; z-index: -1;
+    }
+    .lede { margin: 0; max-width: 590px; color: var(--muted); font-size: 17px; }
+    .lede strong { color: var(--ink-2); font-weight: 700; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 22px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none; font-weight: 700; font-size: 14px; border-radius: 12px;
+      padding: 12px 18px; border: 1px solid transparent; transition: transform .2s, box-shadow .2s, background .2s, border-color .2s;
+      cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--ink); color: #fff; box-shadow: 0 14px 26px -16px rgba(15, 23, 42, .8); }
+    .btn-primary:hover { background: var(--blue); }
+    .btn-ghost { background: rgba(255, 255, 255, .7); border-color: var(--line); color: var(--ink-2); }
+    .btn-ghost:hover { border-color: #b9c7dc; background: #fff; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hero-tags span, .tag {
+      display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; color: #475569;
+      background: rgba(255, 255, 255, .72); border: 1px solid var(--line); padding: 5px 10px; border-radius: 999px;
+    }
+
+    /* Hero visual */
+    .hero-visual { position: relative; min-height: 430px; }
+    .visual-card {
+      position: absolute; background: rgba(255, 255, 255, .94); border: 1px solid rgba(226, 232, 240, .9);
+      border-radius: 20px; padding: 17px 20px; box-shadow: var(--shadow); backdrop-filter: blur(8px);
+    }
+    .vc-a { top: 0; left: 0; width: 70%; }
+    .vc-b { bottom: 26px; right: 0; width: 64%; }
+    .vc-kicker { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--muted-2); text-transform: uppercase; }
+    .visual-card strong { display: block; font-size: 33px; line-height: 1.15; margin: 6px 0 2px; letter-spacing: -.03em; }
+    .visual-card strong small { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 3px; }
+    .spark { height: 56px; margin: 5px 0 8px; }
+    .spark svg { width: 100%; height: 100%; overflow: visible; }
+    .vc-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+    .vc-b { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; }
+    .vc-b .vc-kicker, .vc-b .vc-foot { grid-column: 1 / -1; }
+    .vc-b strong { margin: 0; }
+    .ring {
+      --p: 62.6;
+      width: 82px; height: 82px; border-radius: 50%;
+      background: conic-gradient(var(--teal) calc(var(--p) * 1%), #e2e8f0 0);
+      display: grid; place-items: center; position: relative;
+    }
+    .ring::before { content: ""; position: absolute; inset: 9px; background: #fff; border-radius: 50%; }
+    .ring b { position: relative; font-size: 17px; letter-spacing: -.03em; color: #0f766e; }
+    .ring b small { display: block; font-size: 10px; text-align: center; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+    .visual-note { position: absolute; left: 4px; bottom: 0; font-size: 11px; color: var(--muted-2); letter-spacing: .02em; }
+
+    /* Stats band */
+    .hero-stats {
+      position: relative; z-index: 1;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+      padding-bottom: 46px;
+    }
+    .stat {
+      background: rgba(255, 255, 255, .84); border: 1px solid rgba(255, 255, 255, .95);
+      border-radius: 16px; padding: 17px 18px; box-shadow: var(--shadow-sm);
+    }
+    .stat b { display: block; font-size: 25px; letter-spacing: -.03em; line-height: 1.2; }
+    .stat span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+    /* ===== Sections ===== */
+    .section { padding: 82px 0; }
+    .section-head { max-width: 720px; margin-bottom: 34px; }
+    .kicker { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .18em; color: var(--blue); margin-bottom: 10px; }
+    .section-head h2 { margin: 0 0 10px; font-size: clamp(28px, 3.4vw, 38px); line-height: 1.22; letter-spacing: -.03em; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* Project cards */
+    .project {
+      --pc: var(--blue);
+      position: relative;
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); padding: 30px 32px 24px; margin-bottom: 26px; overflow: hidden;
+    }
+    .project::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--pc); }
+    .project.teal { --pc: var(--teal); }
+    .project-top { display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: start; }
+    .project-id {
+      font-size: 13px; font-weight: 900; letter-spacing: .08em; color: var(--pc);
+      background: color-mix(in srgb, var(--pc) 9%, white); border: 1px solid color-mix(in srgb, var(--pc) 20%, white);
+      width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+    .tag.blue { color: #1d4ed8; background: #eff6ff; border-color: #dbeafe; }
+    .tag.teal { color: #0f766e; background: #f0fdfa; border-color: #ccfbf1; }
+    .tag.amber { color: #b45309; background: #fffbeb; border-color: #fef3c7; }
+    .project h3 { margin: 0 0 7px; font-size: clamp(21px, 2.4vw, 27px); line-height: 1.32; letter-spacing: -.025em; }
+    .project-desc { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 760px; }
+    .project-links { display: flex; flex-direction: column; gap: 8px; min-width: 144px; }
+    .plink {
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none;
+      font-size: 13px; font-weight: 700; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line);
+      color: var(--ink-2); background: #fff; transition: border-color .2s, background .2s, transform .2s;
+    }
+    .plink:hover { transform: translateX(-2px); border-color: color-mix(in srgb, var(--pc) 45%, white); background: color-mix(in srgb, var(--pc) 5%, white); }
+    .plink.primary { background: var(--pc); border-color: var(--pc); color: #fff; box-shadow: 0 10px 20px -12px color-mix(in srgb, var(--pc) 70%, transparent); }
+    .plink.primary:hover { background: color-mix(in srgb, var(--pc) 86%, black); }
+
+    .project-body { display: grid; grid-template-columns: 1.06fr .94fr; gap: 26px; margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .insights { display: grid; gap: 12px; }
+    .insight { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: start; }
+    .insight .no { font-size: 11px; font-weight: 800; color: var(--pc); letter-spacing: .04em; padding-top: 4px; }
+    .insight h4 { margin: 0 0 2px; font-size: 14px; letter-spacing: -.01em; }
+    .insight p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.62; }
+    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+    .shots figure { margin: 0; background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .shots img { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: #fff; }
+    .shots figcaption { font-size: 10.5px; color: var(--muted); padding: 7px 9px; line-height: 1.4; border-top: 1px solid var(--line); }
+
+    .metric-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px;
+    }
+    .metric { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; }
+    .metric b { display: block; font-size: 19px; line-height: 1.2; letter-spacing: -.02em; color: var(--ink); }
+    .metric span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .project-note {
+      margin-top: 14px; font-size: 11.5px; color: var(--muted-2); line-height: 1.6;
+      background: color-mix(in srgb, var(--pc) 4%, white); border-radius: 10px; padding: 9px 12px;
+    }
+    .project-note b { color: var(--muted); font-weight: 700; }
+
+    /* Method */
+    .method-section { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .method-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .method-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+    .method-card .step { font-size: 11px; font-weight: 900; color: var(--blue); letter-spacing: .1em; }
+    .method-card h3 { margin: 7px 0 7px; font-size: 17px; letter-spacing: -.02em; }
+    .method-card p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+    .quote-card {
+      margin-top: 18px; display: grid; grid-template-columns: 92px 1fr; gap: 18px; align-items: center;
+      background: var(--ink); color: #e2e8f0; border-radius: 18px; padding: 22px 26px;
+    }
+    .quote-card .qmark { font-family: var(--serif); font-size: 54px; line-height: 1; color: #60a5fa; }
+    .quote-card p { margin: 0; font-size: 14px; line-height: 1.7; }
+    .quote-card b { color: #fff; }
+    .quote-card small { display: block; margin-top: 6px; color: #94a3b8; font-size: 11.5px; }
+
+    /* Stack */
+    .stack-layout { display: grid; grid-template-columns: 1.25fr .75fr; gap: 18px; align-items: start; }
+    .stack-card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: var(--shadow-sm); }
+    .stack-group + .stack-group { margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line); }
+    .stack-group h3 { margin: 0 0 9px; font-size: 13px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chips span { font-size: 12.5px; background: #f1f5fb; color: #334155; padding: 6px 10px; border-radius: 8px; font-weight: 600; }
+    .edu-card { background: linear-gradient(160deg, #0b1220, #16233d); color: #e2e8f0; border-radius: 18px; padding: 26px; }
+    .edu-card .kicker { color: #93c5fd; }
+    .edu-card h3 { margin: 0 0 4px; font-size: 20px; color: #fff; }
+    .edu-card p { margin: 0; color: #b6c3d8; font-size: 13px; }
+    .edu-list { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+    .edu-list li { font-size: 12.5px; color: #d7e0ee; padding-left: 16px; position: relative; }
+    .edu-list li::before { content: "◆"; position: absolute; left: 0; top: 0; font-size: 8px; color: #5eead4; }
+
+    /* Footer */
+    footer { background: #fff; border-top: 1px solid var(--line); padding: 42px 0 26px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
+    .footer-inner strong { font-size: 21px; letter-spacing: -.02em; }
+    .footer-inner p { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .footer-links a { text-decoration: none; font-size: 13px; font-weight: 700; padding: 9px 13px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink-2); background: #fff; }
+    .footer-links a:hover { border-color: #b9c7dc; }
+    .fineprint { margin-top: 26px; padding-top: 16px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--muted-2); line-height: 1.7; }
+
+    /* Subtle scroll-in animation; content is always visible even without JS */
+    .reveal { opacity: 1; transform: none; }
+    .reveal.visible { animation: revealUp .65s cubic-bezier(.2, .7, .2, 1) both; }
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal.visible { animation: none; }
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+      .hero-visual { min-height: 340px; max-width: 560px; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); }
+      .project-top { grid-template-columns: auto 1fr; }
+      .project-links { grid-column: 2; flex-direction: row; flex-wrap: wrap; min-width: 0; }
+      .project-body, .stack-layout { grid-template-columns: 1fr; }
+      .method-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .wrap { width: min(var(--wrap), calc(100% - 30px)); }
+      .nav-inner { height: 60px; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      .hero { padding-top: 44px; }
+      h1 { font-size: 36px; }
+      .hero-visual { min-height: 0; display: grid; gap: 12px; max-width: none; }
+      .visual-card { position: static; width: auto !important; }
+      .visual-note { position: static; padding-top: 2px; }
+      .visual-card strong { font-size: 29px; }
+      .hero-stats { gap: 10px; }
+      .stat { padding: 13px; }
+      .stat b { font-size: 20px; }
+      .section { padding: 56px 0; }
+      .project { padding: 22px 18px 18px; }
+      .project-top { grid-template-columns: 1fr; gap: 10px; }
+      .project-id { width: 42px; height: 40px; }
+      .project-links { grid-column: 1; }
+      .shots { grid-template-columns: 1fr 1fr; }
+      .metric-row { grid-template-columns: repeat(2, 1fr); }
+      .method-grid { grid-template-columns: 1fr; }
+      .quote-card { grid-template-columns: 1fr; gap: 4px; padding: 20px; }
+      .quote-card .qmark { font-size: 38px; }
+      .footer-inner { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== Navigation ===== -->
+<nav class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="回到顶部">
+      <span class="brand-mark">M</span>
+      <span>孟嘉鹏<small>数据分析作品集</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="#projects">项目</a>
+      <a href="#method">分析方法</a>
+      <a href="#stack">技能</a>
+      <a class="nav-cta" data-repo href="https://github.com/serueri/data-analysis-portfolio" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== Hero ===== -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="pulse"></span> DATA ANALYTICS PORTFOLIO · 2027 届本科</div>
+      <h1>把业务问题，<br><em>拆成可验证的数据结论。</em></h1>
+      <p class="lede">
+        我是<strong>孟嘉鹏</strong>，大数据管理与应用专业。这里有 2 个端到端电商分析项目：
+        从 <strong>30,000 单经营诊断</strong>，到 <strong>106.7 万行真实交易的复购预测与客户留存策略</strong>。
+        每个结论都能回到代码、指标口径和交互看板。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#projects">查看两个项目 <span aria-hidden="true">↓</span></a>
+        <a class="btn btn-ghost" href="#method">先看分析方法</a>
+      </div>
+      <div class="hero-tags">
+        <span>Python · Pandas</span>
+        <span>SQL · MySQL</span>
+        <span>LightGBM</span>
+        <span>Tableau · Power BI</span>
+        <span>Plotly 离线看板</span>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-label="项目指标速览">
+      <div class="visual-card vc-a">
+        <span class="vc-kicker">01 · 订单经营分析</span>
+        <strong>30,000 <small>笔订单</small></strong>
+        <div class="spark" aria-hidden="true">
+          <svg viewBox="0 0 300 74" role="img">
+            <defs>
+              <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2563eb" stop-opacity=".22"/>
+                <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M4 22 C45 28, 70 34, 105 36 S170 44, 205 42 S265 52, 296 56 L296 70 L4 70 Z" fill="url(#sparkFill)"/>
+            <path d="M4 22 C45 28, 70 34, 105 36 S170 44, 205 42 S265 52, 296 56" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="296" cy="56" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="vc-foot"><span>GMV $1,137 万</span><span>综合毛利率 19.5%</span></div>
+      </div>
+
+      <div class="visual-card vc-b">
+        <span class="vc-kicker">02 · 复购与留存分析</span>
+        <strong>0.847 <small>AUC</small></strong>
+        <div class="ring" aria-label="Top10% 名单覆盖 62.6% 未来 GMV"><b>62.6%<small>未来 GMV</small></b></div>
+        <div class="vc-foot"><span>Top10% 高潜名单 501 人</span><span>Lift 2.65</span></div>
+      </div>
+      <div class="visual-note">所有指标由仓库内 Notebook 实际运行输出 · 可面试现场演示</div>
+    </div>
+  </div>
+
+  <div class="wrap hero-stats" aria-label="核心数字">
+    <div class="stat"><b>2</b><span>端到端分析项目 · 含 Notebook 与看板</span></div>
+    <div class="stat"><b>1,067,371</b><span>UCI Online Retail II 真实交易行</span></div>
+    <div class="stat"><b>£1,737.7 万</b><span>清洗后有效销售额（2009–2011）</span></div>
+    <div class="stat"><b>0.847</b><span>LightGBM 复购预测测试集 AUC</span></div>
+  </div>
+</header>
+
+<!-- ===== Projects ===== -->
+<section class="section" id="projects">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">SELECTED WORK</span>
+      <h2>两个项目，两条完整分析链路</h2>
+      <p>业务诊断 → 统计 / 模型验证 → 可落地建议 → 交互看板；所有数字均与仓库内 Notebook、metrics 文件一致。</p>
+    </div>
+
+    <!-- Project 01 -->
+    <article class="project reveal">
+      <div class="project-top">
+        <div class="project-id">01</div>
+        <div>
+          <div class="tags">
+            <span class="tag blue">经营分析</span>
+            <span class="tag">折扣与毛利</span>
+            <span class="tag">履约时效</span>
+            <span class="tag amber">Kaggle 公开模拟数据</span>
+          </div>
+          <h3>电商订单经营分析：3 万单经营诊断</h3>
+          <p class="project-desc">
+            围绕一张 41 列订单宽表，完成质量校验、经营大盘、折扣与毛利率、履约时效与退货诊断；
+            用 OLS 控制品类、会员、用券与件数，估计折扣深度的净效应，并反推阈值标签避免泄漏。
+          </p>
+        </div>
+        <div class="project-links">
+          <a class="plink primary" href="dashboards/order-dashboard.html" target="_blank" rel="noopener">打开交互看板 <span>↗</span></a>
+          <a class="plink" href="notebooks/01_order_analysis.ipynb" download>下载 Notebook <span>↓</span></a>
+          <a class="plink" href="projects/01-order-analysis/02_analysis.py" target="_blank" rel="noopener">查看源码 <span>↗</span></a>
+        </div>
+      </div>
+
+      <div class="project-body">
+        <div class="insights">
+          <div class="insight">
+            <div class="no">发现 01</div>
+            <div>
+              <h4>品类集中，但利润贡献并不均衡</h4>
+              <p>Electronics 用 15.7% 的订单贡献 55.6% 的 GMV，但毛利率只有 16.5%，是毛利率最低的品类；4 年 GMV 整体下降 4.9%，月度 CV 8.2%，没有明显旺季。</p>
+            </div>
+          </div>
+          <div class="insight">
+            <div class="no">发现 02</div>
+            <div>
+              <h4>折扣越深，毛利率被显著侵蚀</h4>
+              <p>折扣从 0% 升到 31–40% 档，毛利率从 25.0% 降到 16.2%，客单价从 $428 降到 $300；OLS 显示折扣每增加 10pp，毛利率下降 2.39pp（t = −42.0，R² = 0.249）。</p>
+            </div>
+          </div>
+          <div class="insight">
+            <div class="no">发现 03</div>
+            <div>
+              <h4>履约慢 1 天，评分与退货同时变差</h4>
+              <p>配送 ≥ 9 天的订单占 4.0%，平均评分 3.53 vs 4.07，退货率 14.8% vs 9.9%；Shipping_Method 的 eta² = 0.271，是时效的主因子。</p>
+            </div>
+          </div>
+        </div>
+        <div class="shots">
+          <figure>
+            <img src="projects/01-order-analysis/figures/03_discount_cost.png" alt="折扣档位与毛利率、客单价关系图" loading="lazy">
+            <figcaption>折扣档位 vs 毛利率 / 客单价</figcaption>
+          </figure>
+          <figure>
+            <img src="projects/01-order-analysis/figures/04_delivery_experience.png" alt="履约时效与评分、退货率关系图" loading="lazy">
+            <figcaption>配送时效 vs 评分 / 退货率</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric"><b>$1,137 万</b><span>4 年 GMV</span></div>
+        <div class="metric"><b>19.5%</b><span>综合毛利率</span></div>
+        <div class="metric"><b>−2.39pp</b><span>折扣每 +10pp 的毛利率净效应</span></div>
+        <div class="metric"><b>3.53 / 4.07</b><span>≥9 天 vs &lt;9 天评分</span></div>
+      </div>
+      <div class="project-note">
+        <b>数据与边界：</b>该数据集为 Kaggle 社区公开的模拟交易数据（2023–2026，30,000 单 × 41 列），不是企业真实流水，结论仅在本数据集口径内成立。
+        <b>技术校验：</b>反推 <code>High_Value_Order ≡ Order_Amount ≥ 388.19</code>（规则准确率 100%，验证 AUC = 1.0 属标签泄漏）→ 主动放弃建模；退货预测 AUC 0.525、评分回归 R² 0.022，也不硬做模型。
+      </div>
+    </article>
+
+    <!-- Project 02 -->
+    <article class="project teal reveal">
+      <div class="project-top">
+        <div class="project-id">02</div>
+        <div>
+          <div class="tags">
+            <span class="tag teal">UCI 真实交易</span>
+            <span class="tag">RFM 分层</span>
+            <span class="tag">留存 / Cohort</span>
+            <span class="tag">LightGBM 复购预测</span>
+          </div>
+          <h3>电商客户复购与留存分析：从 106.7 万行真实交易到高潜名单</h3>
+          <p class="project-desc">
+            使用 UCI Online Retail II  真实交易流水，清洗后保留 74.1%；
+            构建 5,016 名客户 × 29 维快照，结合 RFM、Cohort 留存、90 天流失分水岭与 LightGBM 复购预测，输出 Top10% 高潜名单。
+          </p>
+        </div>
+        <div class="project-links">
+          <a class="plink primary" href="dashboards/retention-dashboard.html" target="_blank" rel="noopener">打开交互看板 <span>↗</span></a>
+          <a class="plink" href="notebooks/02_customer_retention_analysis.ipynb" download>下载 Notebook <span>↓</span></a>
+          <a class="plink" href="projects/02-customer-retention-analysis/02_analysis.py" target="_blank" rel="noopener">查看源码 <span>↗</span></a>
+        </div>
+      </div>
+
+      <div class="project-body">
+        <div class="insights">
+          <div class="insight">
+            <div class="no">发现 01</div>
+            <div>
+              <h4>收入高度依赖存量复购与头部客户</h4>
+              <p>复购客户占 72.4%，贡献 96.8% 的收入；Top10% 客户贡献 63.9% 的收入。RFM 中“重要价值 + 重要保持”仅 32.9% 客户，却贡献 82.9% 收入。</p>
+            </div>
+          </div>
+          <div class="insight">
+            <div class="no">发现 02</div>
+            <div>
+              <h4>留存快速衰减，90 天是运营分水岭</h4>
+              <p>月度 Cohort 次月留存 20.4%、第 12 月 16.7%；以观察日统计，R ≤ 30 天客户未来 90 天复购率 65.6%，R &gt; 365 天仅 6.2%；R &gt; 90 天客户占 50.7%。</p>
+            </div>
+          </div>
+          <div class="insight">
+            <div class="no">发现 03</div>
+            <div>
+              <h4>用预测排序把预算集中到高潜客户</h4>
+              <p>LightGBM 测试集 AUC 0.847 / PR-AUC 0.773；5 折 OOF Top10% 名单 501 人，命中 453 人，精准率 90.4%、Lift 2.65，覆盖 62.6% 的未来 90 天 GMV。</p>
+            </div>
+          </div>
+        </div>
+        <div class="shots">
+          <figure>
+            <img src="projects/02-customer-retention-analysis/figures/03_rfm_segments.png" alt="RFM 八分层客户人数与收入贡献图" loading="lazy">
+            <figcaption>RFM 八分层：人数与收入贡献</figcaption>
+          </figure>
+          <figure>
+            <img src="projects/02-customer-retention-analysis/figures/04_cohort_heatmap.png" alt="月度 Cohort 留存热力图" loading="lazy">
+            <figcaption>月度 Cohort 留存热力图</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric"><b>790,702</b><span>清洗后有效明细行（74.1%）</span></div>
+        <div class="metric"><b>£1,737.7 万</b><span>有效销售额 · 5,852 客户</span></div>
+        <div class="metric"><b>0.847</b><span>LightGBM 测试集 AUC</span></div>
+        <div class="metric"><b>2.65</b><span>OOF Top10% 名单 Lift</span></div>
+      </div>
+      <div class="project-note">
+        <b>数据与边界：</b>UCI Machine Learning Repository · Online Retail II（ID 502）；缺失 Customer ID 22.8% 已剔除，因此客户级口径不等同全店销售额。
+        <b>方法边界：</b>Lift 2.65 是“预测排序效率”，不是发券带来的增量 ROI；真实增量仍需 A/B 实验验证。
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===== Method ===== -->
+<section class="section method-section" id="method">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">HOW I WORK</span>
+      <h2>先保证口径，再谈洞察</h2>
+      <p>两个项目都遵循同一条路径：把数据质量、指标定义和验证方式讲清楚，再给出能执行的建议。</p>
+    </div>
+    <div class="method-grid">
+      <div class="method-card reveal">
+        <div class="step">STEP 01</div>
+        <h3>数据审计</h3>
+        <p>先查缺失、重复、取消单、负值与业务恒等式。订单项目 4 条恒等式全部通过；复购项目按清洗漏斗保留 74.1%，并输出 QA 报告。</p>
+      </div>
+      <div class="method-card reveal">
+        <div class="step">STEP 02</div>
+        <h3>指标口径</h3>
+        <p>明确 GMV、毛利率、客单价、退货率、复购率、R/F/M 与“未来 90 天复购”的统计窗口，避免同名指标口径不一致。</p>
+      </div>
+      <div class="method-card reveal">
+        <div class="step">STEP 03</div>
+        <h3>统计与模型验证</h3>
+        <p>用假设检验、分层抽样、80/20、5 折 CV、OOF 与消融验证结论；发现目标泄漏时主动停掉建模。</p>
+      </div>
+      <div class="method-card reveal">
+        <div class="step">STEP 04</div>
+        <h3>看板与建议</h3>
+        <p>把分析结果落成可筛选的交互看板、客户分层表与运营建议：例如设折扣上限、90 天流失预警、旺季前召回高潜客户。</p>
+      </div>
+    </div>
+
+    <div class="quote-card reveal">
+      <div class="qmark" aria-hidden="true">“</div>
+      <div>
+        <p>
+          不把相关性当因果，也不为了“有模型”而硬建模。订单项目的 <b>High_Value_Order</b> 被反推为金额阈值标签，
+          含金额特征的模型 AUC = 1.0 属于<b>标签泄漏</b>，因此主动放弃建模，改做规则与归因；退货 AUC 0.525、评分 R² 0.022，同样如实记录为“无信号”。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Stack ===== -->
+<section class="section" id="stack">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">TOOLKIT &amp; BACKGROUND</span>
+      <h2>技能与背景</h2>
+      <p>工具服务于分析目标：从 SQL 取数、Python 清洗建模，到 BI 看板与汇报材料。</p>
+    </div>
+    <div class="stack-layout">
+      <div class="stack-card reveal">
+        <div class="stack-group">
+          <h3>数据处理</h3>
+          <div class="chips">
+            <span>SQL（多表连接 / 子查询 / 窗口函数 / 聚合分组）</span>
+            <span>Python · Pandas / NumPy</span>
+            <span>Excel（透视表 / VLOOKUP / SUMIFS）</span>
+            <span>MySQL</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <h3>统计与建模</h3>
+          <div class="chips">
+            <span>描述性统计 / 假设检验</span>
+            <span>相关 / 回归 / OLS</span>
+            <span>逻辑回归 / 随机森林</span>
+            <span>LightGBM</span>
+            <span>AUC / PR-AUC / Lift / R²</span>
+            <span>A/B 测试与 ROI 口径</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <h3>BI 与可视化</h3>
+          <div class="chips">
+            <span>Tableau</span>
+            <span>Power BI</span>
+            <span>FineReport</span>
+            <span>Plotly 离线 HTML 看板</span>
+            <span>Matplotlib</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <h3>工程与协作</h3>
+          <div class="chips">
+            <span>Git / GitHub</span>
+            <span>Jupyter Notebook</span>
+            <span>Dify 自动化分析工作流</span>
+            <span>PPT 汇报材料</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="edu-card reveal">
+        <span class="kicker">EDUCATION</span>
+        <h3>大连理工大学城市学院</h3>
+        <p>大数据管理与应用 · 本科（全日制） · 2023.09 – 2027.06</p>
+        <ul class="edu-list">
+          <li>第六届辽宁省大学生农业经济建模大赛 · 省级二等奖</li>
+          <li>辽宁省“精创杯”食品产业数据化人才分析大赛 · 二、三等奖</li>
+          <li>农业经济建模：Pandas 清洗、因子分析、多元回归与残差检验、Tableau 指标看板</li>
+          <li>研究实践：DEA-Malmquist 全要素生产率测算 + ARIMA 预测（组长）</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="wrap footer-inner">
+    <div>
+      <strong>孟嘉鹏</strong>
+      <p>2027 届本科 · 大数据管理与应用<br>求职方向：数据分析 / 商业分析 / 用户运营分析 · 上海 / 广州 / 深圳</p>
+    </div>
+    <div class="footer-links">
+      <a href="mailto:2991698102@qq.com">2991698102@qq.com</a>
+      <a data-repo href="https://github.com/serueri/data-analysis-portfolio" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+      <a href="README.md" target="_blank" rel="noopener">项目说明 ↗</a>
+    </div>
+  </div>
+  <div class="wrap fineprint">
+    数据声明：项目一为 Kaggle 社区公开模拟交易数据（E-Commerce Orders Dataset 2026）；项目二为 UCI Machine Learning Repository 真实交易数据（Online Retail II，ID 502）。
+    页面中的指标均由仓库内 Notebook 实际运行输出，原始数据文件因体积/许可未随仓库提交，下载方式见各项目 <code>data/README.md</code>。
+  </div>
+</footer>
+
+<script>
+  // Sticky nav shadow
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Reveal on scroll
+  const items = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    items.forEach((el) => io.observe(el));
+  } else {
+    items.forEach((el) => el.classList.add('visible'));
+  }
+
+  // If the username placeholder was not replaced yet, avoid dead links in local preview.
+  document.querySelectorAll('[data-repo]').forEach((a) => {
+    if (a.href.includes('serueri')) {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        alert('部署到 GitHub 后，运行 deploy_to_github.ps1 会自动替换为你的仓库地址。');
+      });
+    }
+  });
+</script>
+</body>
+</html>

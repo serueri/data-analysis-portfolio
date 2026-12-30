@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Raw data (download instructions in projects/*/data/README.md)
+*.xlsx
+*.parquet
+*.csv
+!data/README.md
+!projects/*/data/README.md
+
+# Local build artifacts
+*.log
