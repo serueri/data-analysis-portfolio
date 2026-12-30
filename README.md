@@ -4,7 +4,7 @@
 
 **在线作品集（部署 GitHub Pages 后）**：<https://serueri.github.io/data-analysis-portfolio/>
 
-本仓库包含 2 个端到端电商分析项目，全部交付 **可运行 Python 脚本、已执行 Jupyter Notebook、Plotly 离线交互看板和项目说明**。页面中出现的每个数字都能回到 `metrics.json` 与 Notebook 输出。
+本仓库包含 2 个端到端电商分析项目，全部交付 **可运行 Python 脚本、已执行 Jupyter Notebook、Plotly 交互看板（在线走 CDN 精简库并带本地回退）和项目说明**。页面中出现的每个数字都能回到 `metrics.json` 与 Notebook 输出。
 
 ## 项目入口
 
@@ -38,9 +38,11 @@
 ```text
 data-analysis-portfolio/
 ├── index.html                     # GitHub Pages 作品集首页（自包含 CSS/JS）
-├── dashboards/                    # 两个可交互 Plotly 离线看板（单文件，无需联网）
-│   ├── order-dashboard.html
-│   └── retention-dashboard.html
+├── dashboards/                    # 两个可交互 Plotly 看板（CDN 优先 + 本地精简库回退，离线可用）
+│   ├── order-dashboard.html       # 使用 plotly-basic.min.js（订单项目仅需基础图表）
+│   ├── retention-dashboard.html   # 使用 plotly-cartesian.min.js（含 heatmap）
+│   ├── plotly-basic.min.js        # 本地回退库
+│   └── plotly-cartesian.min.js    # 本地回退库
 ├── notebooks/                     # 已执行的 Jupyter Notebook（含图表输出）
 │   ├── 01_order_analysis.ipynb
 │   └── 02_customer_retention_analysis.ipynb
